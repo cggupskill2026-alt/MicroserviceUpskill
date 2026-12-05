@@ -1,0 +1,2 @@
+ALTER TABLE user_tbl
+ALTER COLUMN mobile TYPE VARCHAR(10);

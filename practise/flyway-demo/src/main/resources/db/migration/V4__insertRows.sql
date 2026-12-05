@@ -1,0 +1,2 @@
+insert into user_tbl (username,first_name,last_name,email,mobile)values('abc','d','fathima','fatima.d@cgg.gov.in','7036396545');
+insert into user_tbl (username,first_name,last_name,email,mobile)values('xyz','harsha','a','harsha@cgg.gov.in','7036396545');

@@ -3,11 +3,13 @@ package cgg.example.ecom_order_service;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
-import org.springframework.kafka.annotation.EnableKafka;
+import org.springframework.retry.annotation.EnableRetry;
+
 
 @SpringBootApplication
-//@EnableFeignClients
-@EnableKafka
+@EnableFeignClients
+@EnableRetry
+//@EnableKafka
 public class EcomOrderServiceApplication {
 
 	public static void main(String[] args) {

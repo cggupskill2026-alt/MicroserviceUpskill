@@ -1,6 +1,8 @@
 spring:
   application:
     name: ecom-order-service
+  profiles:
+   active: dev		
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/microdb}
     username: ${DB_USERNAME:postgres}
@@ -9,32 +11,44 @@ spring:
     hibernate:
      ddl-auto: update
      show-sql: true	
-  kafka:
-    bootstrap-servers:
-    - localhost:9092
-    consumer:
-      group-id: order-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-       spring:
-         json:
-          trusted:
-            packages: "*"
-            value:
-               type: cgg.example.common-service.events.InventoryResponseEvent
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  
+  config:
+   import: "optional:configserver:"
+  cloud:
+   openfeign:
+     client:
+      config:
+       default:
+        connectTimeout: 2000
+        readTimeout: 30000	
+   config:
+      discovery:
+        enabled: true
+        service-id: config-server
+
+#  kafka:
+#    bootstrap-servers:
+#    - localhost:9092
+#    consumer:
+#      group-id: order-group
+#      auto-offset-reset: earliest
+#      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#      properties:
+#       spring:
+#         json:
+#          trusted:
+#            packages: "*"
+#            value:
+#               type: cgg.example.common-service.events.InventoryResponseEvent
+#    producer:
+#      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
     
-      
-        
-        
-                
+              
 logging:
   level:
-    "[cgg.example.ecom_order_service.client]": DEBUG
+    "[cgg.example.ecom-order-service.client]": DEBUG
     "[com.netflix.discovery]": DEBUG
     "[org.springframework.cloud.netflix.eureka]": DEBUG 		
 
@@ -47,7 +61,53 @@ eureka:
   instance:
     prefer-ip-address: true
     ip-address: 127.0.0.1
-    instance-id: ${spring.application.name}:${server.port}  
+    instance-id: ${spring.application.name}:${server.port} 
+
 server:
   shutdown: graceful
   port: 8080
+resilience4j:
+  ratelimiter:
+    instances:
+      inventoryService:
+        limit-for-period: 2
+        limit-refresh-period: 10s
+        timeout-duration: 0s
+  circuitbreaker:
+    instances:
+     circuitBreakerInventoryService:
+        record-exceptions:
+         - java.lang.RuntimeException
+         - java.io.IOException
+         - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+         - java.lang.IllegalArgumentException	
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 6
+        minimum-number-of-calls: 1
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        max-wait-duration-in-half-open-state: 5s
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+   instances:
+    timeLimiterInventoryService:
+     timeout-duration: 2s	
+     cancel-running-future: true	
+  bulkhead:
+    instances: 
+     bulkheadInventoryService:
+      max-concurrent-calls: 2
+      max-wait-duration: 10s
+  thread-pool-bulkhead:
+   instances:
+    bulkheadThreadPoolInventoryService:
+     max-thread-pool-size: 2
+     core-thread-pool-size: 1
+     queue-capacity: 1				
+management:
+ endpoints:
+  web:
+   exposure:
+    include: refresh     

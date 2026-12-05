@@ -14,7 +14,7 @@ import cgg.example.ecom_order_service.dto.Product;
 public interface InventoryClient {
 
 	@GetMapping("/inventory/{productId}")
-	ResponseEntity<Product> getInventory(@PathVariable long productId);
+	Product getInventory(@PathVariable long productId);
 	
 	@PostMapping("/inventory")
 	void updateInventory(@RequestBody Product product);

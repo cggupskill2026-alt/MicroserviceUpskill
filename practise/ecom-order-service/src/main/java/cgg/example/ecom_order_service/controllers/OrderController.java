@@ -1,5 +1,7 @@
 package cgg.example.ecom_order_service.controllers;
 
+import java.util.concurrent.ExecutionException;
+
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +18,15 @@ public class OrderController {
 	private final OrderService orderService;
 	@PostMapping("/{productId}")
 	public String placeOrder(@PathVariable long productId) {
-		return orderService.placeOrder(productId);
+		try {
+			return orderService.placeOrder(productId);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (ExecutionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return "";
 	}
 }

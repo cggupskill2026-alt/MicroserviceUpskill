@@ -20,9 +20,9 @@ public class InventoryServiceImpl implements InventoryService {
 		if(inv.isPresent()) {
 			
 		 Product p=inv.get();
-		 if(p.getQuantity()>0) {
-			 p.setQuantity(p.getQuantity()-1);
-		 }
+//		 if(p.getQuantity()>0) {
+//			 p.setQuantity(p.getQuantity()-1);
+//		 }
 		 return p;
 		}
 		return null;

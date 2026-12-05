@@ -45,10 +45,10 @@ public class InventoryFeignConfig {
 		};
 	}
 	
-	@Bean
-	public ErrorDecoder errorDecoder() {
-		return new CustomErrorDecoder();
-	}
+//	@Bean
+//	public ErrorDecoder errorDecoder() {
+//		return new CustomErrorDecoder();
+//	}
 	
 	
 	@Bean
